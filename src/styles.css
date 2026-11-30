@@ -230,7 +230,7 @@ a:hover>.arr,a:hover .arr{transform:translate(2px,-2px)}
 .partner__l:hover{opacity:.8}
 
 /* ---------- team ---------- */
-.team{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(.8rem,2vw,1.8rem);align-items:start}
+.team{--g:clamp(.8rem,2vw,1.8rem);display:grid;grid-template-columns:repeat(auto-fit,calc((100% - 4*var(--g))/5));justify-content:center;gap:var(--g);align-items:start}
 .team__h{margin:0 0 1.2rem}
 .team+.team__h{margin-top:clamp(3rem,6vw,4.5rem)}
 .agent{position:relative}

@@ -288,6 +288,7 @@ a:hover>.arr,a:hover .arr{transform:translate(2px,-2px)}
  .tl__dot{top:-.5rem}
  .tl__end{display:flex;align-items:baseline;gap:.8rem}
  .team{grid-template-columns:repeat(2,1fr)}
+ .team .agent:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - clamp(.4rem,1vw,.9rem))}
 }
 @media (max-width:760px){
  .foot__top{grid-template-columns:1fr}

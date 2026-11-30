@@ -6,6 +6,9 @@ import niya from "./Assets/opt/Niya.webp";
 import meer from "./Assets/opt/Meer.webp";
 import abdul from "./Assets/opt/Abdul.webp";
 import bri from "./Assets/opt/Bri.webp";
+import amelia from "./Assets/opt/Amelia.webp";
+import viral from "./Assets/opt/Viral.webp";
+import pau from "./Assets/opt/Pau.webp";
 import arcx from "./Assets/opt/arcX.webp";
 import ncc from "./Assets/opt/NCC.webp";
 import riscs from "./Assets/opt/RISCS.webp";
@@ -103,6 +106,12 @@ const TEAM = [
   { name: "Abdul Khan Bibi", role: "Hackathon team", photo: abdul },
 ];
 
+const EXEC = [
+  { name: "Amelia", role: "Co-Chief", photo: amelia },
+  { name: "Viral", role: "Co-Chief", photo: viral },
+  { name: "Pau", role: "Secretary", photo: pau },
+];
+
 const FAQ = [
   ["What is SpyHack?", "SpyHack is the UK's first student-led intelligence and national security hackathon, run by the Manchester Intelligence Society. It's a one-day, high-intensity event where you work real-world style challenges as part of an intelligence team, against the clock."],
   ["Who can participate?", "Undergraduate and postgraduate students from any university and any discipline: computer science, cyber, politics, IR, law, history, languages, psychology and more. You must be 18 or over on the day."],
@@ -125,6 +134,15 @@ const Head = ({ n, kicker, children, id }) => (
     <p className="head__k">{kicker}</p>
     <h2 id={id} className="head__t">{children}</h2>
   </header>
+);
+
+const Agent = ({ m, n }) => (
+  <li className="agent rv">
+    <div className="agent__ph"><img src={m.photo} alt="" loading="lazy" width="560" height="700" /></div>
+    <small>File {String(n).padStart(3, "0")}</small>
+    <h3>{m.name}</h3>
+    <p>{m.role}</p>
+  </li>
 );
 
 const Ext = (p) => <a target="_blank" rel="noopener noreferrer" {...p} />;
@@ -356,15 +374,13 @@ export default function App() {
         {/* ---------------- TEAM ---------------- */}
         <section id="team" className="sec" aria-labelledby="h-team">
           <Head n="06" kicker="Personnel files" id="h-team">The committee</Head>
+          <h3 className="sub team__h">SpyHack team</h3>
           <ul className="team">
-            {TEAM.map((m, i) => (
-              <li key={m.name} className="agent rv">
-                <div className="agent__ph"><img src={m.photo} alt="" loading="lazy" width="560" height="700" /></div>
-                <small>File 00{i + 1}</small>
-                <h3>{m.name}</h3>
-                <p>{m.role}</p>
-              </li>
-            ))}
+            {TEAM.map((m, i) => <Agent key={m.name} m={m} n={i + 1} />)}
+          </ul>
+          <h3 className="sub team__h">MIS Executive Committee</h3>
+          <ul className="team">
+            {EXEC.map((m, i) => <Agent key={m.name} m={m} n={TEAM.length + i + 1} />)}
           </ul>
         </section>
 

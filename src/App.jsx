@@ -378,7 +378,7 @@ export default function App() {
           <ul className="team">
             {TEAM.map((m, i) => <Agent key={m.name} m={m} n={i + 1} />)}
           </ul>
-          <h3 className="sub team__h">MIS Executive Committee</h3>
+          <h3 className="sub team__h team__h--c">MIS Executive Committee</h3>
           <ul className="team">
             {EXEC.map((m, i) => <Agent key={m.name} m={m} n={TEAM.length + i + 1} />)}
           </ul>

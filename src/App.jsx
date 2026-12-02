@@ -30,7 +30,7 @@ const LINKS = {
   mis: "https://manchesterintelligencesociety.com/",
   email: "manchester.intelligence@manchesterstudentsunion.com",
   w3w: "https://what3words.com/crass.tilt.noise",
-  maps: "https://www.google.com/maps/search/?api=1&query=Nancy+Rothwell+Building+Booth+St+E+Manchester+M13",
+  maps: "https://www.google.com/maps/search/?api=1&query=Nancy+Rothwell+Building+Booth+St+E+Manchester+M13+9PL",
   access: "https://www.accessable.co.uk/the-university-of-manchester/access-guides/nancy-rothwell-building",
   cti101: "https://arcx.io",
   hackuk: "https://hackathons.org.uk",
@@ -58,24 +58,36 @@ const TRACKS = [
 ];
 
 // Keep times broad on the site: only start and end are shown.
-const PHASES = [
-  ["Doors open", "Registration and lanyards. Arrive solo or as a team."],
-  ["Opening ceremony", "The brief, the challenges, the sponsors and the prizes."],
-  ["Stage 1 · Mission start", "Teams are locked in and challenges open."],
-  ["Stage 2 · Ground zero", "New intelligence drops. The challenge shifts."],
-  ["Submission", "Lock your solution and get ready to pitch."],
-  ["Judging & closing", "Pitch to the judges, then winners and prizes."],
+// Event agenda (subject to change). hot: true highlights the row.
+const AGENDA = [
+  { n: "01", stage: "Initiation", name: "Halo jump into AO", items: [
+    { time: "09:00 – 10:00", title: "Arrival & registration", sub: "Late registration until 10:30" },
+    { time: "10:00 – 11:00", title: "Opening ceremony", sub: "Intro, sponsors, prizes, photo and how to win" },
+  ] },
+  { n: "02", stage: "Stage 1", name: "Mission start", items: [
+    { time: "11:00", title: "Challenges open", hot: true },
+    { time: "11:30", title: "Team registration closes" },
+    { time: "12:00 – 12:45", tag: "Workshop", title: "Cyber Threat Intelligence 101", sub: "with NCC Group", loc: "Lecture Hall" },
+    { time: "12:45 – 13:00", tag: "Quest", title: "Cup stacking", sub: "with Hackathons UK", loc: "Foyer" },
+    { time: "12:45 – 13:30", tag: "Panel 1", title: "Careers", sub: "with Ruth Itua, Peter Kirwan & Dayanidhi Meganathan", loc: "Lecture Hall" },
+    { time: "13:30 – 14:00", tag: "Workshop", title: "Cryptography", sub: "with Daniel Shiu" },
+    { time: "14:00 – 15:00", title: "Lunch & movie screening", loc: "Lecture Hall" },
+  ] },
+  { n: "03", stage: "Stage 2", name: "Ground zero", items: [
+    { time: "15:00 – 15:15", title: "New intel drop + Intelligence Kahoot", loc: "Lecture Hall Bunker", hot: true },
+    { time: "16:00 – 16:45", tag: "Workshop", title: "Bomb Threat Intelligence Exercise", sub: "with Mark Webster", loc: "GA.056" },
+    { time: "17:15 – 18:00", tag: "Panel 2", title: "Careers", sub: "with Matt Hull, Mark Webster & Daniel Shiu", loc: "Lecture Hall" },
+  ] },
+  { n: "04", stage: "Debrief", name: "& extraction", items: [
+    { time: "18:00", title: "Submission deadline", hot: true },
+    { time: "18:30 – 19:45", title: "Project judging", sub: "About 3 minutes per pitch" },
+    { time: "19:00 – 19:30", tag: "Quests", title: "Minute cryptic & best dressed spy", loc: "Foyer" },
+    { time: "19:00 – 19:45", title: "Dinner & movie screening" },
+    { time: "20:00 – 21:00", title: "Closing ceremony & prizes" },
+  ] },
 ];
 
-const PROGRAMME = [
-  ["Workshop", "Cyber Threat Intelligence 101", "with NCC Group"],
-  ["Workshop", "Cryptography", "with Daniel Shiu"],
-  ["Workshop", "Bomb Threat Intelligence Exercise", "team-based, with Mark Webster"],
-  ["Panel", "Careers in intelligence & cyber", "with speakers from the day"],
-  ["Fuel", "Lunch, dinner & networking", "buffet-style, with a movie screening"],
-];
-
-const QUESTS = ["Cup stacking with Hackathons UK", "Intelligence Kahoot", "Minute cryptic", "Puzzle station", "Morse code", "Best dressed [spy]", "Scavenger hunt", "Military bootcamp", "Secret agent"];
+const QUESTS = ["Puzzle station", "Morse code", "Scavenger hunt", "Military bootcamp", "Secret agent"];
 
 const PRIZES = [
   "Top submissions in each track",
@@ -277,36 +289,36 @@ export default function App() {
         {/* ---------------- THE DAY ---------------- */}
         <section id="day" className="sec" aria-labelledby="h-day">
           <Head n="03" kicker="Operation timeline" id="h-day">The day</Head>
-          <div className="tl">
-            <p className="tl__end"><b>09:00</b>Start</p>
-            <ol>
-              {PHASES.map(([t, d], i) => (
-                <li key={t} className="rv" style={{ "--i": i }}>
-                  <span className="tl__dot" aria-hidden="true" />
-                  <h3>{t}</h3>
-                  <p>{d}</p>
-                </li>
-              ))}
-            </ol>
-            <p className="tl__end"><b>21:00</b>End</p>
+          <div className="agenda">
+            {AGENDA.map((g) => (
+              <section className="stage rv" key={g.n} aria-labelledby={`stage-${g.n}`}>
+                <header className="stage__h">
+                  <span className="stage__n" aria-hidden="true">{g.n}</span>
+                  <h3 id={`stage-${g.n}`}><small>{g.stage}</small>{g.name}</h3>
+                </header>
+                <ol className="slots">
+                  {g.items.map((it) => (
+                    <li key={it.time + it.title} className={it.hot ? "slot slot--hot" : "slot"}>
+                      <time className="slot__t">{it.time}</time>
+                      <div className="slot__b">
+                        {it.tag && <span className="slot__tag">{it.tag}</span>}
+                        <b>{it.title}</b>
+                        {it.sub && <span className="slot__sub">{it.sub}</span>}
+                      </div>
+                      {it.loc && <span className="slot__loc">{it.loc}</span>}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
           </div>
 
-          <div className="prog">
-            <div>
-              <h3 className="sub">On the programme</h3>
-              <ul className="prog__list">
-                {PROGRAMME.map(([k, t, s]) => (
-                  <li key={t} className="rv"><small>{k}</small><b>{t}</b><span>{s}</span></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3 className="sub">Quests</h3>
-              <p className="muted">Bite-sized side-missions through the day, some announced just 15 minutes before they start. Prizes up for grabs.</p>
-              <ul className="chips">{QUESTS.map((q) => <li key={q}>{q}</li>)}</ul>
-            </div>
+          <div className="quests">
+            <h3 className="sub">Pop-up quests</h3>
+            <p className="muted">More bite-sized side-missions run through the day, some announced just 15 minutes before they start. Prizes up for grabs.</p>
+            <ul className="chips">{QUESTS.map((q) => <li key={q}>{q}</li>)}</ul>
           </div>
-          <p className="note">Line-up subject to change. Full timings will be shared with participants closer to the day.</p>
+          <p className="note">Subject to change. All times are UK time (GMT).</p>
         </section>
 
         {/* ---------------- PRIZES ---------------- */}
@@ -325,7 +337,7 @@ export default function App() {
           <Recon />
           <div className="venue__grid">
             <address className="venue__addr">
-              University of Manchester<br />Booth St E<br />Manchester M13
+              University of Manchester<br />Booth St E<br />Manchester M13 9PL
             </address>
             <p className="entry"><span>Entry</span><em>Use the <b>South Entrance</b>, near the Aquatics Centre.</em></p>
             <Ext className="w3w" href={LINKS.maps}>

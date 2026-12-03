@@ -3,11 +3,13 @@ import emblemSrc from "./Assets/opt/SpyHackEmblem.webp";
 
 /*
   Hero surveillance feed, edge to edge.
-  A 2D canvas draws the feed (title, HUD, live clock, countdown). One WebGL
-  fragment shader turns it into a CRT image (slight curvature, RGB fringing,
-  scanlines, phosphor glow, grain) and draws a targeting scope that magnifies
-  whatever is under it. The scope follows the pointer; when the pointer is idle
-  (or on touch screens) it slowly scans across the title by itself.
+  Two 2D canvases draw the feed: the normal view (SpyHack emblem as a faint
+  red blueprint behind the SPYHACK title, plus HUD, clock and countdown) and a
+  decoded view (the emblem in full colour, the title as a thin outline). One
+  WebGL fragment shader turns them into a CRT image (slight curvature, RGB
+  fringing, scanlines, phosphor glow, grain) and draws a targeting scope that
+  shows the decoded view inside its lens, like an x-ray. The scope follows the
+  pointer; when the pointer is idle (or on touch screens) it scans by itself.
   Renders only while on screen; static under reduced motion; flat 2D fallback
   without WebGL.
 */
@@ -18,27 +20,31 @@ const RED = "#ff3b1f", PAPER = "#ece6d9";
 const VERT = `attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
 const FRAG = `
 precision mediump float;
-uniform sampler2D T;uniform vec2 R,P;uniform float t,gl1,RP,fade;
+uniform sampler2D T,T2;uniform vec2 R,P;uniform float t,gl1,RP,fade;
 varying vec2 v;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec3 S(sampler2D tx,vec2 u,float ca,float ar){
+  vec3 c=vec3(texture2D(tx,u+vec2(ca,0.)).r,texture2D(tx,u).g,texture2D(tx,u-vec2(ca,0.)).b);
+  vec3 g=vec3(0.);
+  for(int i=0;i<8;i++){float an=float(i)*.7854;g+=texture2D(tx,u+vec2(cos(an)*ar,sin(an))*.006).rgb;}
+  return c+max(g/8.-.18,0.)*.8;
+}
 void main(){
   vec2 p=v*2.-1.;
   vec2 c=p*(1.+.022*dot(p,p));
   vec2 uv=c*.5+.5;
   vec2 fp=(uv-P)*R;float dp=length(fp);
   float inside=1.-smoothstep(RP-1.5,RP+.5,dp);
-  uv=mix(uv,P+(uv-P)*.5,inside);
   float row=floor(uv.y*42.);
   float g=gl1*step(.78,h(vec2(row,floor(t*16.))));
   uv.x+=g*(h(vec2(row,7.))-.5)*.06;
+  vec2 uz=P+(uv-P)*.86;
   vec2 m=smoothstep(0.,.002,uv)*smoothstep(0.,.002,1.-uv);
   float mask=m.x*m.y;
-  float ca=.0008+g*.01+.0012*dot(c,c)+inside*.0012;
-  vec3 col=vec3(texture2D(T,uv+vec2(ca,0.)).r,texture2D(T,uv).g,texture2D(T,uv-vec2(ca,0.)).b);
-  vec3 gw=vec3(0.);float ar=R.y/R.x;
-  for(int i=0;i<8;i++){float an=float(i)*.7854;gw+=texture2D(T,uv+vec2(cos(an)*ar,sin(an))*.006).rgb;}
-  col+=max(gw/8.-.18,0.)*.8;
-  col=mix(col,col*vec3(1.06,.9,.86)+vec3(.035,.004,0.),inside);
+  float ca=.0008+g*.01+.0012*dot(c,c);
+  float ar=R.y/R.x;
+  vec3 col=S(T,uv,ca,ar);
+  if(inside>0.)col=mix(col,S(T2,uz,ca+.001,ar),inside);
   float ring=1.-smoothstep(.7,1.8,abs(dp-RP));
   float dot0=1.-smoothstep(1.2,2.4,dp);
   float th=1.;
@@ -57,8 +63,21 @@ void main(){
 const pad = (n) => String(n).padStart(2, "0");
 const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 
-// Draws the feed; returns the title box (CSS px) so the scope can scan it.
-function drawFeed(c, w, h, em) {
+// Red silhouette of the emblem for the blueprint layer (made once).
+function redEmblem(em) {
+  if (em._red) return em._red;
+  const t = document.createElement("canvas");
+  t.width = em.naturalWidth; t.height = em.naturalHeight;
+  const x = t.getContext("2d");
+  x.drawImage(em, 0, 0);
+  x.globalCompositeOperation = "source-in";
+  x.fillStyle = RED; x.fillRect(0, 0, t.width, t.height);
+  return (em._red = t);
+}
+
+// Draws one view of the feed (xray = the decoded view shown inside the scope).
+// Returns the emblem box (CSS px) so the scope can scan it.
+function drawFeed(c, w, h, em, xray) {
   const now = Date.now();
   c.fillStyle = "#0b0b0a"; c.fillRect(0, 0, w, h);
   const bg = c.createRadialGradient(w * .5, h * .5, 0, w * .5, h * .5, Math.max(w, h) * .6);
@@ -81,33 +100,30 @@ function drawFeed(c, w, h, em) {
   const wide = w / h > 1.15;
   const hasEm = em && em.complete && em.naturalWidth > 0;
   const ar = hasEm ? em.naturalWidth / em.naturalHeight : 1.11;
-  c.fillStyle = PAPER;
+  // emblem fills the screen, centred; the title sits across its middle
+  const ew = wide ? h * .88 * ar : w * .96, eh = ew / ar;
+  const ex = (w - ew) / 2, ey = h * (wide ? .5 : .47) - eh / 2;
+  if (hasEm) {
+    if (xray) c.drawImage(em, ex, ey, ew, eh);
+    else { c.globalAlpha = .26; c.drawImage(redEmblem(em), ex, ey, ew, eh); c.globalAlpha = 1; }
+  }
   if ("fontStretch" in c) c.fontStretch = "expanded";
   c.textBaseline = "alphabetic";
   c.font = `900 100px Archivo, "Arial Black", sans-serif`;
-  let box;
+  const ink = (txt, x, y) => xray ? c.strokeText(txt, x, y) : c.fillText(txt, x, y);
+  c.fillStyle = PAPER; c.strokeStyle = "rgba(255,59,31,.85)"; c.lineWidth = 1.5;
   if (wide) {
-    // emblem on the left, SPYHACK beside it, the pair centred
-    const eh = h * .58, ew = eh * ar, gap = h * .07;
-    const tw100 = c.measureText("SPYHACK").width;
-    const fs = Math.min(((w * .86 - ew - gap) / tw100) * 100, h * .34);
+    const fs = Math.min(((w * .82) / c.measureText("SPYHACK").width) * 100, h * .34);
     c.font = `900 ${fs}px Archivo, "Arial Black", sans-serif`;
-    const tw = c.measureText("SPYHACK").width, gx = (w - (ew + gap + tw)) / 2, cy = h * .52;
-    if (hasEm) c.drawImage(em, gx, cy - eh / 2, ew, eh);
-    const tx = gx + ew + gap, ty = cy + fs * .36;
-    c.fillText("SPYHACK", tx, ty);
-    box = { x: gx, y: cy - eh / 2, w: ew + gap + tw, h: eh };
+    const tw = c.measureText("SPYHACK").width;
+    ink("SPYHACK", (w - tw) / 2, h * .5 + fs * .36);
   } else {
-    // emblem above, SPY / HACK below
-    const ew = w * .46, eh = ew / ar, ey = h * .29 - eh / 2;
-    if (hasEm) c.drawImage(em, (w - ew) / 2, ey, ew, eh);
-    const k = (w * .74) / c.measureText("HACK").width;
-    const fs = Math.min(100 * k, h * .17);
+    const fs = Math.min(((w * .74) / c.measureText("HACK").width) * 100, h * .2);
     c.font = `900 ${fs}px Archivo, "Arial Black", sans-serif`;
-    const tw = c.measureText("HACK").width, tx = (w - tw) / 2, ty = ey + eh + fs * .92;
-    c.fillText("SPY", tx, ty); c.fillText("HACK", tx, ty + fs * .86);
-    box = { x: Math.min(tx, (w - ew) / 2), y: ey, w: Math.max(tw, ew), h: ty + fs * .86 - ey };
+    const tx = (w - c.measureText("HACK").width) / 2, cy = h * .47;
+    ink("SPY", tx, cy - fs * .07); ink("HACK", tx, cy + fs * .79);
   }
+  const box = { x: ex, y: ey, w: ew, h: eh };
   if ("fontStretch" in c) c.fontStretch = "normal";
 
   const fz = Math.max(10.5, Math.min(17, Math.min(w, h) * .034));
@@ -152,8 +168,9 @@ export default function Crt() {
     try { gl = canvas.getContext("webgl", { antialias: false, alpha: false, depth: false, stencil: false }); } catch (e) { gl = null; }
     const feed = gl ? document.createElement("canvas") : canvas;
     const c2 = feed.getContext("2d");
+    const feedX = document.createElement("canvas"), cX = feedX.getContext("2d");
 
-    let tex, U = {};
+    let tex, texX, U = {};
     if (gl) {
       try {
         const prog = gl.createProgram();
@@ -163,12 +180,17 @@ export default function Crt() {
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
         const loc = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-        tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-        [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        ["T", "R", "P", "t", "gl1", "RP", "fade"].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+        const mk = (unit) => {
+          const tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tx);
+          [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          return tx;
+        };
+        tex = mk(0); texX = mk(1);
+        ["T", "T2", "R", "P", "t", "gl1", "RP", "fade"].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+        gl.uniform1i(U.T, 0); gl.uniform1i(U.T2, 1);
       } catch (e) { gl = null; }
     }
     if (!gl) el.classList.add("crt--flat");
@@ -184,25 +206,31 @@ export default function Crt() {
 
     const paint = () => {
       c2.setTransform(s, 0, 0, s, 0, 0);
-      box = drawFeed(c2, w, h, emblem);
-      if (gl) { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, feed); }
+      box = drawFeed(c2, w, h, emblem, false);
+      if (!gl) return;
+      cX.setTransform(s, 0, 0, s, 0, 0);
+      drawFeed(cX, w, h, emblem, true);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, feed);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texX);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, feedX);
     };
 
     const resize = () => {
       const r = canvas.getBoundingClientRect();
       w = Math.max(1, r.width); h = Math.max(1, r.height);
       s = Math.min(devicePixelRatio || 1, 1.75, Math.sqrt(2.6e6 / (w * h)));
-      canvas.width = feed.width = Math.round(w * s);
-      canvas.height = feed.height = Math.round(h * s);
+      canvas.width = feed.width = feedX.width = Math.round(w * s);
+      canvas.height = feed.height = feedX.height = Math.round(h * s);
       paint();
       if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
       frame(performance.now());
     };
 
-    // idle path: slow figure-of-eight over the title (uv, y up)
+    // idle path: slow figure-of-eight over the emblem (uv, y up)
     const idle = (sec) => {
       const cx = (box.x + box.w / 2) / w, cy = 1 - (box.y + box.h / 2) / h;
-      return [cx + (box.w / w) * .4 * Math.sin(sec * .32), cy + (box.h / h) * .22 * Math.sin(sec * .64)];
+      return [cx + (box.w / w) * .3 * Math.sin(sec * .3), cy + (box.h / h) * .22 * Math.sin(sec * .6)];
     };
 
     const frame = (now) => {
@@ -211,10 +239,9 @@ export default function Crt() {
       if (!scope.init || reduce) { scope.x = scope.tx; scope.y = scope.ty; scope.init = true; }
       scope.x += (scope.tx - scope.x) * .09; scope.y += (scope.ty - scope.y) * .09;
       if (!gl) return;
-      gl.uniform1i(U.T, 0);
       gl.uniform2f(U.R, canvas.width, canvas.height);
       gl.uniform2f(U.P, scope.x, scope.y);
-      gl.uniform1f(U.RP, Math.min(w, h) * (w > h ? .17 : .2) * s);
+      gl.uniform1f(U.RP, Math.min(w, h) * (w > h ? .23 : .26) * s);
       gl.uniform1f(U.t, sec);
       gl.uniform1f(U.gl1, now < glitchUntil ? 1 : 0);
       gl.uniform1f(U.fade, reduce ? 1 : Math.min(1, (now - t0) / 700));

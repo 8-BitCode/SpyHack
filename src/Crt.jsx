@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import emblemSrc from "./Assets/opt/SpyHackEmblem.webp";
 
 /*
   Hero surveillance feed, edge to edge.
@@ -57,7 +58,7 @@ const pad = (n) => String(n).padStart(2, "0");
 const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 
 // Draws the feed; returns the title box (CSS px) so the scope can scan it.
-function drawFeed(c, w, h) {
+function drawFeed(c, w, h, em) {
   const now = Date.now();
   c.fillStyle = "#0b0b0a"; c.fillRect(0, 0, w, h);
   const bg = c.createRadialGradient(w * .5, h * .5, 0, w * .5, h * .5, Math.max(w, h) * .6);
@@ -78,25 +79,34 @@ function drawFeed(c, w, h) {
   c.stroke();
 
   const wide = w / h > 1.15;
+  const hasEm = em && em.complete && em.naturalWidth > 0;
+  const ar = hasEm ? em.naturalWidth / em.naturalHeight : 1.11;
   c.fillStyle = PAPER;
   if ("fontStretch" in c) c.fontStretch = "expanded";
   c.textBaseline = "alphabetic";
   c.font = `900 100px Archivo, "Arial Black", sans-serif`;
   let box;
   if (wide) {
-    const k = (w * .82) / c.measureText("SPYHACK").width;
-    const fs = Math.min(100 * k, h * .4);
+    // emblem on the left, SPYHACK beside it, the pair centred
+    const eh = h * .58, ew = eh * ar, gap = h * .07;
+    const tw100 = c.measureText("SPYHACK").width;
+    const fs = Math.min(((w * .86 - ew - gap) / tw100) * 100, h * .34);
     c.font = `900 ${fs}px Archivo, "Arial Black", sans-serif`;
-    const tw = c.measureText("SPYHACK").width, tx = (w - tw) / 2, ty = h * .52 + fs * .36;
+    const tw = c.measureText("SPYHACK").width, gx = (w - (ew + gap + tw)) / 2, cy = h * .52;
+    if (hasEm) c.drawImage(em, gx, cy - eh / 2, ew, eh);
+    const tx = gx + ew + gap, ty = cy + fs * .36;
     c.fillText("SPYHACK", tx, ty);
-    box = { x: tx, y: ty - fs * .72, w: tw, h: fs * .72 };
+    box = { x: gx, y: cy - eh / 2, w: ew + gap + tw, h: eh };
   } else {
-    const k = (w * .78) / c.measureText("HACK").width;
-    const fs = Math.min(100 * k, h * .26);
+    // emblem above, SPY / HACK below
+    const ew = w * .46, eh = ew / ar, ey = h * .29 - eh / 2;
+    if (hasEm) c.drawImage(em, (w - ew) / 2, ey, ew, eh);
+    const k = (w * .74) / c.measureText("HACK").width;
+    const fs = Math.min(100 * k, h * .17);
     c.font = `900 ${fs}px Archivo, "Arial Black", sans-serif`;
-    const tw = c.measureText("HACK").width, tx = (w - tw) / 2, ty = h * .5 - fs * .04;
+    const tw = c.measureText("HACK").width, tx = (w - tw) / 2, ty = ey + eh + fs * .92;
     c.fillText("SPY", tx, ty); c.fillText("HACK", tx, ty + fs * .86);
-    box = { x: tx, y: ty - fs * .72, w: tw, h: fs * 1.58 };
+    box = { x: Math.min(tx, (w - ew) / 2), y: ey, w: Math.max(tw, ew), h: ty + fs * .86 - ey };
   }
   if ("fontStretch" in c) c.fontStretch = "normal";
 
@@ -166,11 +176,15 @@ export default function Crt() {
     let w = 1, h = 1, s = 1, visible = true, raf = 0, glitchUntil = 0, lastMove = -1e9;
     let box = { x: 0, y: 0, w: 1, h: 1 };
     const t0 = performance.now();
+    const emblem = new Image();
+    emblem.decoding = "async";
+    emblem.onload = () => paint();
+    emblem.src = emblemSrc;
     const scope = { x: .5, y: .5, tx: .5, ty: .5, init: false };
 
     const paint = () => {
       c2.setTransform(s, 0, 0, s, 0, 0);
-      box = drawFeed(c2, w, h);
+      box = drawFeed(c2, w, h, emblem);
       if (gl) { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, feed); }
     };
 

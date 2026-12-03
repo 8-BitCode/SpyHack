@@ -99,11 +99,11 @@ const PRIZES = [
 // tier only changes the tile border: "diamond" | "gold" | "silver"
 const SPONSORS = [
   { name: "arcX", logo: arcx, tier: "diamond", url: "https://arcx.io" },
-  { name: "Canva", logo: canva, tier: "diamond", url: "https://www.canva.com", tint: true },
   { name: "NCC Group", logo: ncc, tier: "diamond", url: "https://www.nccgroup.com" },
   { name: "RISCS", logo: riscs, tier: "gold", url: "https://www.riscs.org.uk", tint: true },
   { name: "Newrali", logo: newrali, tier: "gold", url: "https://newrali.com", label: true },
   { name: "Softcat", logo: softcat, tier: "gold", url: "https://www.softcat.com", tint: true },
+  { name: "Canva", logo: canva, tier: "gold", url: "https://www.canva.com", tint: true },
   { name: "TryHackMe", logo: thm, tier: "silver", url: "https://tryhackme.com" },
   { name: "Protective Intelligence", logo: protective, tier: "silver", url: "https://www.protectiveintelligence.co.uk/" },
 ];
@@ -220,9 +220,8 @@ export default function App() {
           </div>
 
           <div className="headline">
-            <span>Headline sponsors</span>
+            <span>Headline sponsor</span>
             <a href="#arcx"><img src={arcx} alt="arcX" width="700" height="368" /></a>
-            <Ext href="https://www.canva.com"><img className="headline__canva" src={canva} alt="Canva" width="700" height="225" /></Ext>
           </div>
         </section>
 

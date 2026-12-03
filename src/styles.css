@@ -155,7 +155,6 @@ a:hover>.arr,a:hover .arr{transform:translate(2px,-2px)}
 .stage__h{display:flex;gap:1rem;align-items:flex-start}
 .stage__n{font:900 clamp(2.4rem,4vw,3.4rem)/.8 var(--disp);font-variation-settings:"wdth" 62;color:transparent;-webkit-text-stroke:1.5px var(--red)}
 .stage h3{font:900 clamp(1.4rem,2.4vw,2rem)/1 var(--disp);font-variation-settings:"wdth" 115;text-transform:uppercase;letter-spacing:-.01em}
-.stage h3 small{display:block;font:500 .72rem var(--mono);letter-spacing:.1em;color:var(--red);margin-bottom:.45rem}
 .slot{display:grid;grid-template-columns:8.5rem 1fr auto;gap:.3rem 1.2rem;align-items:baseline;padding:.85rem 0;border-bottom:1px solid var(--line)}
 .slot:first-child{padding-top:0}
 .slot__t{font:600 .9rem var(--mono);color:var(--paper);font-variant-numeric:tabular-nums;white-space:nowrap}

@@ -60,11 +60,11 @@ const TRACKS = [
 // Keep times broad on the site: only start and end are shown.
 // Event agenda (subject to change). hot: true highlights the row.
 const AGENDA = [
-  { n: "01", stage: "Initiation", name: "Halo jump into AO", items: [
+  { n: "01", name: "Halo jump into AO", items: [
     { time: "09:00 – 10:00", title: "Arrival & registration", sub: "Late registration until 10:30" },
     { time: "10:00 – 11:00", title: "Opening ceremony", sub: "Intro, sponsors, prizes, photo and how to win" },
   ] },
-  { n: "02", stage: "Stage 1", name: "Mission start", items: [
+  { n: "02", name: "Mission start", items: [
     { time: "11:00", title: "Challenges open", hot: true },
     { time: "11:30", title: "Team registration closes" },
     { time: "12:00 – 12:45", tag: "Workshop", title: "Cyber Threat Intelligence 101", sub: "with NCC Group", loc: "Lecture Hall" },
@@ -72,13 +72,11 @@ const AGENDA = [
     { time: "12:45 – 13:30", tag: "Panel 1", title: "Careers", sub: "with Ruth Itua, Peter Kirwan & Dayanidhi Meganathan", loc: "Lecture Hall" },
     { time: "13:30 – 14:00", tag: "Workshop", title: "Cryptography", sub: "with Daniel Shiu" },
     { time: "14:00 – 15:00", title: "Lunch & movie screening", loc: "Lecture Hall" },
-  ] },
-  { n: "03", stage: "Stage 2", name: "Ground zero", items: [
     { time: "15:00 – 15:15", title: "New intel drop + Intelligence Kahoot", loc: "Lecture Hall Bunker", hot: true },
     { time: "16:00 – 16:45", tag: "Workshop", title: "Bomb Threat Intelligence Exercise", sub: "with Mark Webster", loc: "GA.056" },
     { time: "17:15 – 18:00", tag: "Panel 2", title: "Careers", sub: "with Matt Hull, Mark Webster & Daniel Shiu", loc: "Lecture Hall" },
   ] },
-  { n: "04", stage: "Debrief", name: "& extraction", items: [
+  { n: "03", name: "Debrief & extraction", items: [
     { time: "18:00", title: "Submission deadline", hot: true },
     { time: "18:30 – 19:45", title: "Project judging", sub: "About 3 minutes per pitch" },
     { time: "19:00 – 19:30", tag: "Quests", title: "Minute cryptic & best dressed spy", loc: "Foyer" },
@@ -129,7 +127,7 @@ const FAQ = [
   ["Who can participate?", "Undergraduate and postgraduate students from any university and any discipline: computer science, cyber, politics, IR, law, history, languages, psychology and more. You must be 18 or over on the day."],
   ["Do I need experience?", "No. The Analysis Track needs no cyber, intelligence or coding background, and the quests are built for everyone. If you've never done a hackathon or CTF, this is a good first one."],
   ["Why should I take part?", "Portfolio-worthy experience in OSINT, investigations and incident response, hands-on time with tools used in industry, workshops and a careers panel, the chance to meet sponsors and recruiters, and £10k+ in prizes."],
-  ["How do the teams work?", "Teams are 2 to 5 people. Mixed teams of technical and non-technical students are encouraged. Coming solo? We'll match you with a team on the day. Teams are finalised at the registration desk before Stage 1 starts."],
+  ["How do the teams work?", "Teams are 2 to 5 people. Mixed teams of technical and non-technical students are encouraged. Coming solo? We'll match you with a team on the day. Team registration closes at 11:30, at the registration desk."],
   ["Do I have to choose a track?", "No. The Solutions and Analysis tracks run in parallel and you can take on challenges from both."],
   ["How do I get in, and where can I park?", <>Use the <b>South Entrance</b> of the Nancy Rothwell Building, near the Aquatics Centre. For parking, see the <a href={LINKS.parking} target="_blank" rel="noopener noreferrer">University of Manchester car parking page</a>.</>],
   ["What does SpyHack provide?", "Food and drink all day. We can't offer travel or accommodation support. Dietary and accessibility needs are collected when you register."],
@@ -294,7 +292,7 @@ export default function App() {
               <section className="stage rv" key={g.n} aria-labelledby={`stage-${g.n}`}>
                 <header className="stage__h">
                   <span className="stage__n" aria-hidden="true">{g.n}</span>
-                  <h3 id={`stage-${g.n}`}><small>{g.stage}</small>{g.name}</h3>
+                  <h3 id={`stage-${g.n}`}>{g.name}</h3>
                 </header>
                 <ol className="slots">
                   {g.items.map((it) => (

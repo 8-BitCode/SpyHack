@@ -1,12 +1,11 @@
 import React, { useEffect, useRef } from "react";
-import beeSrc from "./Assets/opt/MISBee.webp";
-import beePrintSrc from "./Assets/opt/MISBeeBlueprint.webp";
+import emblemSrc from "./Assets/opt/SpyHackEmblem.webp";
 
 /*
   Hero surveillance feed, edge to edge.
-  Two 2D canvases draw the feed: the normal view (the MIS bee as a faint red
-  blueprint behind the SPYHACK title, plus HUD, clock and countdown) and a
-  decoded view (the bee in full colour, the title as a thin outline). One
+  Two 2D canvases draw the feed: the normal view (SpyHack emblem as a faint
+  red blueprint behind the SPYHACK title, plus HUD, clock and countdown) and a
+  decoded view (the emblem in full colour, the title as a thin outline). One
   WebGL fragment shader turns them into a CRT image (slight curvature, RGB
   fringing, scanlines, phosphor glow, grain) and draws a targeting scope that
   shows the decoded view inside its lens, like an x-ray. The scope follows the
@@ -64,10 +63,21 @@ void main(){
 const pad = (n) => String(n).padStart(2, "0");
 const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 
+// Red silhouette of the emblem for the blueprint layer (made once).
+function redEmblem(em) {
+  if (em._red) return em._red;
+  const t = document.createElement("canvas");
+  t.width = em.naturalWidth; t.height = em.naturalHeight;
+  const x = t.getContext("2d");
+  x.drawImage(em, 0, 0);
+  x.globalCompositeOperation = "source-in";
+  x.fillStyle = RED; x.fillRect(0, 0, t.width, t.height);
+  return (em._red = t);
+}
+
 // Draws one view of the feed (xray = the decoded view shown inside the scope).
-// art = { full, print } images of the bee. Returns the logo box (CSS px)
-// so the scope can scan it.
-function drawFeed(c, w, h, art, xray) {
+// Returns the emblem box (CSS px) so the scope can scan it.
+function drawFeed(c, w, h, em, xray) {
   const now = Date.now();
   c.fillStyle = "#0b0b0a"; c.fillRect(0, 0, w, h);
   const bg = c.createRadialGradient(w * .5, h * .5, 0, w * .5, h * .5, Math.max(w, h) * .6);
@@ -88,16 +98,14 @@ function drawFeed(c, w, h, art, xray) {
   c.stroke();
 
   const wide = w / h > 1.15;
-  const img = xray ? art.full : art.print;
-  const hasEm = img.complete && img.naturalWidth > 0;
-  const ar = hasEm ? img.naturalWidth / img.naturalHeight : 1.39;
-  // logo fills the screen, centred; the title sits across its middle
+  const hasEm = em && em.complete && em.naturalWidth > 0;
+  const ar = hasEm ? em.naturalWidth / em.naturalHeight : 1.11;
+  // emblem fills the screen, centred; the title sits across its middle
   const ew = wide ? h * .88 * ar : w * .96, eh = ew / ar;
   const ex = (w - ew) / 2, ey = h * (wide ? .5 : .47) - eh / 2;
   if (hasEm) {
-    c.globalAlpha = xray ? 1 : .34;
-    c.drawImage(img, ex, ey, ew, eh);
-    c.globalAlpha = 1;
+    if (xray) c.drawImage(em, ex, ey, ew, eh);
+    else { c.globalAlpha = .26; c.drawImage(redEmblem(em), ex, ey, ew, eh); c.globalAlpha = 1; }
   }
   if ("fontStretch" in c) c.fontStretch = "expanded";
   c.textBaseline = "alphabetic";
@@ -190,16 +198,18 @@ export default function Crt() {
     let w = 1, h = 1, s = 1, visible = true, raf = 0, glitchUntil = 0, lastMove = -1e9;
     let box = { x: 0, y: 0, w: 1, h: 1 };
     const t0 = performance.now();
-    const load = (src) => { const im = new Image(); im.decoding = "async"; im.onload = () => paint(); im.src = src; return im; };
-    const art = { full: load(beeSrc), print: load(beePrintSrc) };
+    const emblem = new Image();
+    emblem.decoding = "async";
+    emblem.onload = () => paint();
+    emblem.src = emblemSrc;
     const scope = { x: .5, y: .5, tx: .5, ty: .5, init: false };
 
     const paint = () => {
       c2.setTransform(s, 0, 0, s, 0, 0);
-      box = drawFeed(c2, w, h, art, false);
+      box = drawFeed(c2, w, h, emblem, false);
       if (!gl) return;
       cX.setTransform(s, 0, 0, s, 0, 0);
-      drawFeed(cX, w, h, art, true);
+      drawFeed(cX, w, h, emblem, true);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, feed);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texX);

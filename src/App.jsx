@@ -9,6 +9,8 @@ import bri from "./Assets/opt/Bri.webp";
 import amelia from "./Assets/opt/Amelia.webp";
 import viral from "./Assets/opt/Viral.webp";
 import pau from "./Assets/opt/Pau.webp";
+import tanish from "./Assets/opt/Tanish.webp";
+import abdullah from "./Assets/opt/Abdullah.webp";
 import arcx from "./Assets/opt/arcX.webp";
 import ncc from "./Assets/opt/NCC.webp";
 import riscs from "./Assets/opt/RISCS.webp";
@@ -111,9 +113,11 @@ const SPONSORS = [
 const TEAM = [
   { name: "Ern Qi Teng", role: "Hackathon lead", photo: ern },
   { name: "Briselda Sulmina", role: "Sponsorship and Partnerships Lead", photo: bri },
+  { name: "Tanish Kathpalia", role: "Sponsorship and Partnerships Lead", photo: tanish },
   { name: "Niya Maju", role: "Hackathon team", photo: niya },
   { name: "Meer Hama Aziz", role: "Hackathon team", photo: meer },
   { name: "Abdul Khan Bibi", role: "Hackathon team", photo: abdul },
+  { name: "Abdullah Idyab", role: "Hackathon team", photo: abdullah },
 ];
 
 const EXEC = [

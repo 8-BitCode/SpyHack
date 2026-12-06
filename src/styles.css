@@ -230,7 +230,8 @@ a:hover>.arr,a:hover .arr{transform:translate(2px,-2px)}
 .partner__l:hover{opacity:.8}
 
 /* ---------- team ---------- */
-.team{--g:clamp(.8rem,2vw,1.8rem);display:grid;grid-template-columns:repeat(auto-fit,calc((100% - 4*var(--g))/5));justify-content:center;gap:var(--g);align-items:start}
+.team{--g:clamp(.8rem,2vw,1.8rem);--cols:5;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:var(--g)}
+.team>.agent{width:calc((100% - (var(--cols) - 1)*var(--g))/var(--cols))}
 .team__h{margin:0 0 1.2rem}
 .team+.team__h{margin-top:clamp(3rem,6vw,4.5rem)}
 .team__h--c{text-align:center}
@@ -282,8 +283,7 @@ a:hover>.arr,a:hover .arr{transform:translate(2px,-2px)}
  .nav__links.open a small{font:500 .8rem var(--mono)}
  .hero__grid{grid-template-columns:1fr 1fr}
  .hero__cta{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;gap:1.5rem}
- .team{grid-template-columns:repeat(2,1fr)}
- .team .agent:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - clamp(.4rem,1vw,.9rem))}
+ .team{--cols:2}
 }
 @media (max-width:760px){
  .foot__top{grid-template-columns:1fr}

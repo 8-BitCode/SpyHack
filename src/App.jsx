@@ -78,9 +78,9 @@ const AGENDA = [
   ] },
   { n: "03", name: "Debrief & extraction", items: [
     { time: "18:00", title: "Submission deadline", hot: true },
+    { time: "18:00 – 18:30", tag: "Quests", title: "Minute cryptic & best dressed spy", loc: "Foyer" },
+    { time: "18:00 – 19:00", title: "Dinner & movie screening" },
     { time: "18:30 – 19:45", title: "Project judging", sub: "About 3 minutes per pitch" },
-    { time: "19:00 – 19:30", tag: "Quests", title: "Minute cryptic & best dressed spy", loc: "Foyer" },
-    { time: "19:00 – 19:45", title: "Dinner & movie screening" },
     { time: "20:00 – 21:00", title: "Closing ceremony & prizes" },
   ] },
 ];

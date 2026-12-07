@@ -76,7 +76,7 @@ const AGENDA = [
     { time: "14:00 – 15:00", title: "Lunch & movie screening", loc: "Lecture Hall" },
     { time: "15:00 – 15:15", title: "New intel drop + Intelligence Kahoot", loc: "Lecture Hall Bunker", hot: true },
     { time: "16:00 – 16:45", tag: "Workshop", title: "Bomb Threat Intelligence Exercise", sub: "with Mark Webster", loc: "GA.056" },
-    { time: "17:15 – 18:00", tag: "Panel 2", title: "Careers", sub: "with Matt Hull, Mark Webster & Daniel Shiu", loc: "Lecture Hall" },
+    { time: "17:15 – 18:00", tag: "Panel 2", title: "Careers", sub: "with Doug Ipperciel, Mark Webster & Daniel Shiu", loc: "Lecture Hall" },
   ] },
   { n: "03", name: "Debrief & extraction", items: [
     { time: "18:00", title: "Submission deadline", hot: true },

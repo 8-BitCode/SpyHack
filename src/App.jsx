@@ -74,15 +74,15 @@ const AGENDA = [
     { time: "12:45 – 13:30", tag: "Panel 1", title: "Careers", sub: "with Ruth Itua, Peter Kirwan & Dayanidhi Meganathan", loc: "Lecture Hall" },
     { time: "13:30 – 14:00", tag: "Workshop", title: "Cryptography", sub: "with Daniel Shiu" },
     { time: "14:00 – 15:00", title: "Lunch & movie screening", loc: "Lecture Hall" },
-    { time: "15:00 – 15:15", title: "New intel drop + Intelligence Kahoot", loc: "Lecture Hall Bunker", hot: true },
+    { time: "15:00 – 15:15", tag: "Quest", title: "Intelligence Kahoot", loc: "Lecture Hall Bunker" },
     { time: "16:00 – 16:45", tag: "Workshop", title: "Bomb Threat Intelligence Exercise", sub: "with Mark Webster", loc: "GA.056" },
     { time: "17:15 – 18:00", tag: "Panel 2", title: "Careers", sub: "with Doug Ipperciel, Mark Webster & Daniel Shiu", loc: "Lecture Hall" },
   ] },
   { n: "03", name: "Debrief & extraction", items: [
     { time: "18:00", title: "Submission deadline", hot: true },
+    { time: "18:00 – 19:45", title: "Project judging", sub: "About 3 minutes per pitch" },
     { time: "18:00 – 18:30", tag: "Quests", title: "Minute cryptic & best dressed spy", loc: "Foyer" },
     { time: "18:00 – 19:00", title: "Dinner & movie screening" },
-    { time: "18:30 – 19:45", title: "Project judging", sub: "About 3 minutes per pitch" },
     { time: "20:00 – 21:00", title: "Closing ceremony & prizes" },
   ] },
 ];

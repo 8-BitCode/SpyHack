@@ -123,7 +123,7 @@ const TEAM = [
 const EXEC = [
   { name: "Amelia", role: "Co-Chief", photo: amelia },
   { name: "Viral", role: "Co-Chief", photo: viral },
-  { name: "Pau", role: "Secretary", photo: pau },
+  { name: "Pau", role: "Co-Chief", photo: pau },
 ];
 
 const FAQ = [
